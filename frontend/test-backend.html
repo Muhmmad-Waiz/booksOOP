@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Backend Connection</title>
+    <style>
+        body { font-family: Arial; padding: 20px; }
+        .success { color: green; }
+        .error { color: red; }
+        .loading { color: blue; }
+        button { padding: 10px 20px; margin: 5px; }
+        pre { background: #f4f4f4; padding: 10px; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <h1>Backend Connection Test</h1>
+    
+    <button onclick="testConnection()">Test Basic Connection</button>
+    <button onclick="testBooks()">Test Books API</button>
+    <button onclick="testCategories()">Test Categories API</button>
+    <button onclick="testAuth()">Test Auth API</button>
+    
+    <div id="result"></div>
+    
+    <script>
+        const API_BASE = 'http://localhost:8080/api';
+        
+        async function testConnection() {
+            showResult('Testing connection...', 'loading');
+            try {
+                const response = await fetch(`${API_BASE}`);
+                const text = await response.text();
+                showResult(`✅ SUCCESS: ${text}`, 'success');
+            } catch (error) {
+                showResult(`❌ ERROR: ${error.message}`, 'error');
+            }
+        }
+        
+        async function testBooks() {
+            showResult('Testing books API...', 'loading');
+            try {
+                const response = await fetch(`${API_BASE}/books`);
+                const data = await response.json();
+                showResult(`✅ SUCCESS: Found ${data.length} books`, 'success');
+                console.log('Books:', data);
+            } catch (error) {
+                showResult(`❌ ERROR: ${error.message}`, 'error');
+            }
+        }
+        
+        async function testCategories() {
+            showResult('Testing categories API...', 'loading');
+            try {
+                const response = await fetch(`${API_BASE}/categories`);
+                const data = await response.json();
+                showResult(`✅ SUCCESS: Found ${data.length} categories`, 'success');
+                console.log('Categories:', data);
+            } catch (error) {
+                showResult(`❌ ERROR: ${error.message}`, 'error');
+            }
+        }
+        
+        async function testAuth() {
+            showResult('Testing auth API...', 'loading');
+            try {
+                const response = await fetch(`${API_BASE}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username: 'test', password: 'test' })
+                });
+                const text = await response.text();
+                showResult(`✅ AUTH RESPONSE: ${text}`, 'success');
+            } catch (error) {
+                showResult(`❌ AUTH ERROR: ${error.message}`, 'error');
+            }
+        }
+        
+        function showResult(message, className) {
+            document.getElementById('result').innerHTML = 
+                `<pre class="${className}">${message}</pre>`;
+        }
+        
+        // Test connection on page load
+        testConnection();
+    </script>
+</body>
+</html>
